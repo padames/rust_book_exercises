@@ -27,7 +27,10 @@ pub fn median_mode(input_data: &[i64]) -> Option<(f64, i64)> {
 
     let mode = counts
         .into_iter()
-        .max_by_key(|&(_, count)| count)
+        .max_by(|(key_a, count_a), (key_b, count_b)| {
+            count_a.cmp(count_b)
+            .then_with(|| key_b.cmp(key_a)) // on a tie, prefer the smaller key
+        })
         .unwrap()
         .0; // the key that corresponds to the max count value
 
@@ -93,6 +96,28 @@ fn word_to_pig_latin(original_word: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn median_and_mode_odd_number_of_elements() {
+        let input_data_unsorted = [ 1, -1, 0];
+        let expected_median = 0.0;
+        let expected_mode = -1;
+        if let Some((calc_median, calc_mode)) = median_mode(&input_data_unsorted) {
+            assert_eq!(calc_median, expected_median);
+            assert_eq!(calc_mode, expected_mode);
+        }
+    }
+
+    #[test]
+    fn median_and_mode_even_number_of_elements() {
+        let input_data_unsorted = [4, -5, 3, 0];
+        let expected_median = ( 0.0 + 3.0) / 2.0 as f64;
+        let expected_mode = -5 as i64;
+        if let Some((calc_median, calc_mode)) = median_mode(&input_data_unsorted) {
+            assert_eq!(calc_median, expected_median);
+            assert_eq!(calc_mode, expected_mode);
+        }
+    }
 
     #[test]
     fn word_to_pig_latin_when_first_letter_is_a_vowel() {
