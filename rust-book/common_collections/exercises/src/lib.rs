@@ -120,6 +120,24 @@ mod tests {
     }
 
     #[test]
+    fn median_and_mode_correct_long_list() {
+        let input_data_long_list = [1,0,1,1,0,1];
+        let expected_median = (1.0 + 1.0) / 2.0 as f64;
+        let expected_mode = 1 as i64;
+        assert_eq!(Some((expected_median, expected_mode)), median_mode(&input_data_long_list));
+    }
+
+
+    #[test]
+    fn median_and_mode_correct_long_odd_numbered_list() {
+        let input_data_long_list = [1,0,2,0,2];
+        let expected_median = 1.0 as f64;
+        let expected_mode = 0 as i64;
+        assert_eq!(Some((expected_median, expected_mode)), median_mode(&input_data_long_list));
+    }
+
+
+    #[test]
     fn word_to_pig_latin_when_first_letter_is_a_vowel() {
         
         let input_word = "adam";
