@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap};
 
 // 1. Given a list of integers, use a vector and return the median (when
 // sorted, the value in the middle position) and mode (the value that
@@ -28,7 +28,8 @@ pub fn median_mode(input_data: &[i64]) -> Option<(f64, i64)> {
     let mode = counts
         .into_iter()
         .max_by(|(key_a, count_a), (key_b, count_b)| {
-            count_a.cmp(count_b)
+            count_a.cmp(count_b)   // cmp returns Ordering::Less, Ordering::Greater or
+                                   // Ordering::Equal
             .then_with(|| key_b.cmp(key_a)) // on a tie, prefer the smaller key
         })
         .unwrap()
@@ -91,6 +92,28 @@ fn word_to_pig_latin(original_word: &str) -> Option<String> {
 // a list of all people in a department or all people in the company by
 // department, sorted alphabetically.
 
+#[derive(Debug)]
+struct Company {
+    teams: HashMap<String, Vec<String>>
+}
+
+impl Company {
+    fn new() -> Self {
+        Self {
+            teams: HashMap::new(),
+        }
+    }
+
+    fn add_employee_to_department(mut self, employee_name: &str, department: &str) -> Self { 
+       
+        self.teams.entry(department.to_string())
+        .and_modify(|employees| if !employees.contains(&employee_name.to_string()) {
+            employees.push(employee_name.to_string()) 
+        })
+        .or_insert( vec![ employee_name.to_owned()] );
+        self
+    }
+}
 
 
 #[cfg(test)]
@@ -157,4 +180,33 @@ mod tests {
     fn word_to_pig_latin_returns_none_for_empty_string() {
         assert_eq!( word_to_pig_latin(""), None);
     }
+
+
+    #[test]
+    fn adds_new_employee_to_new_department() {
+        let new_employee = "John Doe";
+        let new_department = "Accounting";
+        let mut expected_result = HashMap::new();
+        expected_result.insert(new_department.to_string(), vec![new_employee.to_string()]);
+
+        let company = Company::new();
+        let company = company.add_employee_to_department(new_employee, new_department);
+        
+        assert_eq!(company.teams, expected_result );
+    }
+
+    #[test]
+    fn adds_another_new_employee_to_existing_department() {
+
+        let mut expected_result = HashMap::new();
+        expected_result.insert("Accounting".to_string(), vec![String::from("John Doe")]);
+        expected_result.entry(String::from("Accounting")).and_modify(|v| v.push(String::from("Mary Brown")));
+
+        let company = Company::new();
+        let company = company.add_employee_to_department("John Doe", "Accounting");
+        let company = company.add_employee_to_department("Mary Brown", "Accounting");
+
+        assert_eq!(company.teams, expected_result);
+    }
+
 }
