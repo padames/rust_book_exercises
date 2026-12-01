@@ -93,18 +93,18 @@ fn word_to_pig_latin(original_word: &str) -> Option<String> {
 // department, sorted alphabetically.
 
 #[derive(Debug)]
-struct Company {
-    teams: HashMap<String, Vec<String>>
+pub struct Company {
+    pub teams: HashMap<String, Vec<String>>
 }
 
 impl Company {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             teams: HashMap::new(),
         }
     }
 
-    fn add_employee_to_department(mut self, employee_name: &str, department: &str) -> Self { 
+    pub fn add_employee_to_department(mut self, employee_name: &str, department: &str) -> Self { 
        
         self.teams.entry(department.to_string())
         .and_modify(|employees| if !employees.contains(&employee_name.to_string()) {
@@ -114,7 +114,7 @@ impl Company {
         self
     }
 }
-
+ 
 
 #[cfg(test)]
 mod tests {
@@ -157,6 +157,17 @@ mod tests {
         let expected_median = 1.0 as f64;
         let expected_mode = 0 as i64;
         assert_eq!(Some((expected_median, expected_mode)), median_mode(&input_data_long_list));
+    }
+
+
+    #[test]
+    fn median_an_mode_correct_for_list_forty_numbers_unsorted() {
+        
+        let field_values = [ -5, 0, 3, -1, 5, -2, 1, -4, 3, 4, 2, 10, 1, 0, -4, 2, 10, -9, 10, 5, -3,
+            1, 10, -8, 1, -2, -7, 4, 5, 9, -8, 10, -9, 9, -1, -3, 6, 7, -4, 10 ];
+        let expected_median = 1.0 as f64;
+        let expected_mode = 10 as i64; // repeats 6 times
+        assert_eq!(Some((expected_median, expected_mode)), median_mode(&field_values));   
     }
 
 

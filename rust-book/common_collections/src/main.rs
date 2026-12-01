@@ -1,50 +1,55 @@
-fn main() {
+use dialoguer::{Input,Select};
+use std::error::Error;
+use exercises::Company;
 
-  let field_values = [
-        -5,
-        0,
-        3,
-        -1,
-        5,
-        -2,
-        1,
-        -4,
-        3,
-        4,
-        2,
-        10,
-        1,
-        0,
-        -4,
-        2,
-        10,
-        -9,
-        10,
-        5,
-        -3,
-        1,
-        10,
-        -8,
-        1,
-        -2,
-        -7,
-        4,
-        5,
-        9,
-        -8,
-        10,
-        -9,
-        9,
-        -1,
-        -3,
-        6,
-        7,
-        -4,
-        10
-      ];
+fn add_employee_menu(company: &Company) -> Result<(), Box<dyn Error>> {
+    loop {
+        let name: String = Input::new()
+            .with_prompt("New emplopyee name?")
+            .interact_text()
+            .unwrap();
 
-    if let Some((median, mode)) =  exercises::median_mode(&field_values) {  
-        println!("The median is {median} and the mode is {mode}");
+
+        let mut departments: Vec<&String> = company.teams.keys().collect();
+        let return_option= String::from("Return");
+        departments.push(&return_option);    
+
+        let selection = Select::new()
+            .with_prompt(format!("Assign {} to a department:", name))
+            .items(&departments)
+            .interact()
+            .unwrap();
+
+        match selection {
+            0 => { /* TODO: Do this */ }
+            1 => { /* TODO: Do that */ }
+            2 => break,
+            _ => unreachable!(),
+        }
     }
+    Ok(())
 }
 
+
+
+fn main() -> Result<(), Box<dyn Error>> {
+
+    let options = ["Add employee", "List employees by department", "Exit"];
+
+    let company = Company::new();
+    loop {
+        let choice = Select::new()
+            .with_prompt("Choose an option")
+            .items(options)
+            .interact()?;
+
+        match choice {
+            0 => { add_employee_menu(&company);} 
+            1 => { println!("That is done!");}
+            2 => break,
+            _ => unreachable!(),
+        }
+    }
+
+    Ok(())
+}
