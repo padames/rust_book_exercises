@@ -94,24 +94,33 @@ fn word_to_pig_latin(original_word: &str) -> Option<String> {
 
 #[derive(Debug)]
 pub struct Company {
-    pub teams: HashMap<String, Vec<String>>
+    pub teams: HashMap<String, Vec<String>>,
+    pub departments: Vec<&'static str>,
 }
 
 impl Company {
     pub fn new() -> Self {
         Self {
             teams: HashMap::new(),
+            departments: vec!["Engineering", "Accounting", "Human Resources", "Research & Development", "Administration", "Sales", "Operations", "Marketing", "Financing", "Maintenance", "IT", "Unassigned"],
         }
     }
 
-    pub fn add_employee_to_department(mut self, employee_name: &str, department: &str) -> Self { 
+    // Each name must be unique, when entering a real homonym add an initial or number to
+    // differentiate them
+    // The department is assumed to be valid
+    pub fn add_employee_to_department(& mut self, employee_name: &str, department: &str) -> (){ 
        
+        let employee_dept_head_count = self.teams.get(department).iter().count();
         self.teams.entry(department.to_string())
         .and_modify(|employees| if !employees.contains(&employee_name.to_string()) {
             employees.push(employee_name.to_string()) 
         })
-        .or_insert( vec![ employee_name.to_owned()] );
-        self
+        .or_insert( vec![ employee_name.to_owned()] ); // first employee
+        if self.teams.get(department).iter().count() == employee_dept_head_count {
+            println!("Employee {employee_name} already exist in {department}. No duplicates allowed.");
+        }
+
     }
 }
  
