@@ -116,7 +116,7 @@ impl Company {
         .and_modify(|employees| if !employees.contains(&employee_name.to_string()) {
             employees.push(employee_name.to_string()) 
         })
-        .or_insert( vec![ employee_name.to_owned()] ); // first employee
+        .or_insert( vec![ employee_name.to_string()] ); // first employee
         if self.teams.get(department).iter().count() == employee_dept_head_count {
             println!("Employee {employee_name} already exist in {department}. No duplicates allowed.");
         }
@@ -209,8 +209,8 @@ mod tests {
         let mut expected_result = HashMap::new();
         expected_result.insert(new_department.to_string(), vec![new_employee.to_string()]);
 
-        let company = Company::new();
-        let company = company.add_employee_to_department(new_employee, new_department);
+        let mut company = Company::new();
+        company.add_employee_to_department(new_employee, new_department);
         
         assert_eq!(company.teams, expected_result );
     }
@@ -222,9 +222,9 @@ mod tests {
         expected_result.insert("Accounting".to_string(), vec![String::from("John Doe")]);
         expected_result.entry(String::from("Accounting")).and_modify(|v| v.push(String::from("Mary Brown")));
 
-        let company = Company::new();
-        let company = company.add_employee_to_department("John Doe", "Accounting");
-        let company = company.add_employee_to_department("Mary Brown", "Accounting");
+        let mut company = Company::new();
+        company.add_employee_to_department("John Doe", "Accounting");
+        company.add_employee_to_department("Mary Brown", "Accounting");
 
         assert_eq!(company.teams, expected_result);
     }
