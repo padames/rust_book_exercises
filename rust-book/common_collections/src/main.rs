@@ -29,12 +29,12 @@ fn add_employee_menu(company: &mut Company) -> Result<(), Box<dyn Error>> {
         
         }
         let more_entries: String = Input::new()
-            .with_prompt("Another employee? [Y|y|Yes|yes|N|n|No|no")
+            .with_prompt("Another employee? [y/N]")
             .validate_with(|input: &String| -> Result<(), &str> {
                 if input.starts_with(&['Y','y', 'N','n']){
                     Ok(())
                 } else {
-                    Err("This is not a mail address")
+                    Err("I will take that as a No.")
                 }
             })
             .interact()
@@ -46,12 +46,29 @@ fn add_employee_menu(company: &mut Company) -> Result<(), Box<dyn Error>> {
         else {
             break 'outer;
         }
-
     }
 
     Ok(())
 }
 
+fn mention_employees_per_department(company: &Company) -> () {
+    
+    let mut departments = company.departments.clone();
+    departments.sort();
+
+    for (i, department) in departments.iter().enumerate() {
+        println!("{} {}", { let k = i+1; k}, department);
+        if let Some(employees) = company.teams.get(&department.to_string()) {
+            let mut employees = employees.clone();
+            employees.sort();
+            for (j, employee) in employees.iter().enumerate() {
+                 println!("  {} {}", {let k = j + 1; k}, employee)
+            } 
+        } else {
+            println!("  No employees yet");
+        }
+    }
+}
 
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -60,15 +77,18 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let mut company = Company::new();
 
+    println!("========================");
     loop {
         let choice = Select::new()
             .with_prompt("Choose an option")
             .items(options)
             .interact()?;
 
+        println!("========================");
+
         match choice {
             0 => { _ = add_employee_menu(&mut company)?;} 
-            1 => { println!("That is done!");}
+            1 => { mention_employees_per_department(&company);}
             2 => break,
             _ => unreachable!(),
         }
