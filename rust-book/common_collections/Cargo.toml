@@ -6,3 +6,9 @@ edition = "2024"
 [dependencies]
 exercises = { path = "exercises" }
 dialoguer = "0.12"
+
+[workspace]
+members = [
+    ".",
+    "exercises",
+]
