@@ -1,85 +1,69 @@
-use dialoguer::{Input,Select};
-use std::error::Error;
+use dialoguer::{theme::ColorfulTheme, Confirm, Input, Select};
 use exercises::Company;
+use std::error::Error;
 
 fn add_employee_menu(company: &mut Company) -> Result<(), Box<dyn Error>> {
-    'outer: loop {
-        let name: String = Input::new()
-            .with_prompt("New emplopyee name?")
-            .interact_text()
-            .unwrap();
+    loop {
+        let name: String = Input::with_theme(&ColorfulTheme::default())
+            .with_prompt("New employee name?")
+            .interact_text()?;
 
-        'inner: loop {
+        let mut menu_choices = company.departments.clone();
+        menu_choices.push("Done");
 
-            let mut menu_choices = company.departments.clone();
-            menu_choices.push("Done");
-
-            println!("Assign {} to one or more departments:", name );
-            let selection = Select::new()
-                .with_prompt(format!("Choose 'Done' to add a different employee" ))
+        loop {
+            println!("Assign {} to one or more departments:", name);
+            let selection = Select::with_theme(&ColorfulTheme::default())
+                .with_prompt("Choose 'Done' to add a different employee")
                 .items(&menu_choices)
                 .interact()?;
 
             if selection == menu_choices.len() - 1 {
-                break 'inner;
+                break;
             }
-            
-            let department_selection = company.departments[selection];
-            company.add_employee_to_department(&name,&department_selection);
-        
-        }
-        let more_entries: String = Input::new()
-            .with_prompt("Another employee? [y/N]")
-            .validate_with(|input: &String| -> Result<(), &str> {
-                if input.starts_with(&['Y','y', 'N','n']){
-                    Ok(())
-                } else {
-                    Err("I will take that as a No.")
-                }
-            })
-            .interact()
-            .unwrap();
 
-        if more_entries.starts_with(&['Y','y']) {
-            continue 'outer;
+            let department_selection = company.departments[selection];
+            company.add_employee_to_department(&name, &department_selection);
         }
-        else {
-            break 'outer;
+        if !Confirm::with_theme(&ColorfulTheme::default())
+            .with_prompt("Another employee?")
+            .default(true)
+            .show_default(true)
+            .interact()?
+        {
+            break;
         }
     }
 
     Ok(())
 }
 
-fn mention_employees_per_department(company: &Company) -> () {
-    
+fn mention_employees_per_department(company: &Company)  {
     let mut departments = company.departments.clone();
     departments.sort();
 
     for (i, department) in departments.iter().enumerate() {
-        println!("{} {}", { let k = i+1; k}, department);
-        if let Some(employees) = company.teams.get(&department.to_string()) {
-            let mut employees = employees.clone();
-            employees.sort();
-            for (j, employee) in employees.iter().enumerate() {
-                 println!("  {} {}", {let k = j + 1; k}, employee)
-            } 
+        println!("{} {}", i + 1, department);
+        if let Some(employees) = company.teams.get(*department) {
+            let mut sorted_employees: Vec<&str> = employees.iter().map(String::as_str).collect();
+            sorted_employees.sort_unstable();
+            for (j, employee) in sorted_employees.iter().enumerate() {
+                println!(" {} {}", j + 1, employee);
+            }
         } else {
             println!("  No employees yet");
         }
     }
 }
 
-
 fn main() -> Result<(), Box<dyn Error>> {
-
     let options = ["Add employee", "List employees by department", "Exit"];
 
     let mut company = Company::new();
 
     println!("========================");
     loop {
-        let choice = Select::new()
+        let choice = Select::with_theme(&ColorfulTheme::default())
             .with_prompt("Choose an option")
             .items(options)
             .interact()?;
@@ -87,8 +71,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         println!("========================");
 
         match choice {
-            0 => { _ = add_employee_menu(&mut company)?;} 
-            1 => { mention_employees_per_department(&company);}
+            0 => {
+                _ = add_employee_menu(&mut company)?;
+            }
+            1 => {
+                mention_employees_per_department(&company);
+            }
             2 => break,
             _ => unreachable!(),
         }
